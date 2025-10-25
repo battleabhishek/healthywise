@@ -14,7 +14,110 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      health_data: {
+        Row: {
+          blood_oxygen: number | null
+          created_at: string
+          cycling_distance: number | null
+          date: string
+          food_calories: number | null
+          heart_rate: number | null
+          id: string
+          meditation_minutes: number | null
+          mental_health_score: number | null
+          running_distance: number | null
+          sleep_hours: number | null
+          steps: number | null
+          stress_level: number | null
+          swimming_distance: number | null
+          updated_at: string
+          user_id: string
+          walking_distance: number | null
+          water_intake: number | null
+          workout_minutes: number | null
+          yoga_minutes: number | null
+        }
+        Insert: {
+          blood_oxygen?: number | null
+          created_at?: string
+          cycling_distance?: number | null
+          date?: string
+          food_calories?: number | null
+          heart_rate?: number | null
+          id?: string
+          meditation_minutes?: number | null
+          mental_health_score?: number | null
+          running_distance?: number | null
+          sleep_hours?: number | null
+          steps?: number | null
+          stress_level?: number | null
+          swimming_distance?: number | null
+          updated_at?: string
+          user_id: string
+          walking_distance?: number | null
+          water_intake?: number | null
+          workout_minutes?: number | null
+          yoga_minutes?: number | null
+        }
+        Update: {
+          blood_oxygen?: number | null
+          created_at?: string
+          cycling_distance?: number | null
+          date?: string
+          food_calories?: number | null
+          heart_rate?: number | null
+          id?: string
+          meditation_minutes?: number | null
+          mental_health_score?: number | null
+          running_distance?: number | null
+          sleep_hours?: number | null
+          steps?: number | null
+          stress_level?: number | null
+          swimming_distance?: number | null
+          updated_at?: string
+          user_id?: string
+          walking_distance?: number | null
+          water_intake?: number | null
+          workout_minutes?: number | null
+          yoga_minutes?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "health_data_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      profiles: {
+        Row: {
+          avatar_url: string | null
+          created_at: string
+          email: string | null
+          full_name: string | null
+          id: string
+          updated_at: string
+        }
+        Insert: {
+          avatar_url?: string | null
+          created_at?: string
+          email?: string | null
+          full_name?: string | null
+          id: string
+          updated_at?: string
+        }
+        Update: {
+          avatar_url?: string | null
+          created_at?: string
+          email?: string | null
+          full_name?: string | null
+          id?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
