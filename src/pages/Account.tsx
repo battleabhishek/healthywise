@@ -4,77 +4,69 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
-import { ArrowLeft, User } from "lucide-react";
+import { Loader2, ArrowLeft, User } from "lucide-react";
 import { ThemeToggle } from "@/components/ThemeToggle";
 
 export default function Account() {
-  const [loading, setLoading] = useState(true);
-  const [saving, setSaving] = useState(false);
-  const [fullName, setFullName] = useState("");
-  const [email, setEmail] = useState("");
   const navigate = useNavigate();
   const { toast } = useToast();
+  const [loading, setLoading] = useState(false);
+  const [fullName, setFullName] = useState("");
+  const [email, setEmail] = useState("");
 
   useEffect(() => {
-    loadProfile();
+    getProfile();
   }, []);
 
-  const loadProfile = async () => {
-    try {
-      const { data: { session } } = await supabase.auth.getSession();
-      if (!session) {
-        navigate("/auth");
-        return;
-      }
+  const getProfile = async () => {
+    const { data: { user } } = await supabase.auth.getUser();
+    
+    if (!user) {
+      navigate("/auth");
+      return;
+    }
 
-      const { data: profile, error } = await supabase
-        .from("profiles")
-        .select("*")
-        .eq("id", session.user.id)
-        .single();
+    setEmail(user.email || "");
+    
+    const { data: profile } = await supabase
+      .from("profiles")
+      .select("full_name")
+      .eq("id", user.id)
+      .maybeSingle();
 
-      if (error) throw error;
-      if (profile) {
-        setFullName(profile.full_name || "");
-        setEmail(profile.email || "");
-      }
-    } catch (error: any) {
-      toast({
-        title: "Error loading profile",
-        description: error.message,
-        variant: "destructive",
-      });
-    } finally {
-      setLoading(false);
+    if (profile) {
+      setFullName(profile.full_name || "");
     }
   };
 
-  const handleSave = async (e: React.FormEvent) => {
+  const handleUpdateProfile = async (e: React.FormEvent) => {
     e.preventDefault();
-    setSaving(true);
+    setLoading(true);
 
-    try {
-      const { data: { session } } = await supabase.auth.getSession();
-      if (!session) throw new Error("No session");
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) return;
 
-      const { error } = await supabase
-        .from("profiles")
-        .update({ full_name: fullName })
-        .eq("id", session.user.id);
+    const { error } = await supabase
+      .from("profiles")
+      .update({ full_name: fullName })
+      .eq("id", user.id);
 
-      if (error) throw error;
-      toast({ title: "Profile updated successfully!" });
-    } catch (error: any) {
+    if (error) {
       toast({
+        variant: "destructive",
         title: "Error updating profile",
         description: error.message,
-        variant: "destructive",
       });
-    } finally {
-      setSaving(false);
+    } else {
+      toast({
+        title: "Profile updated",
+        description: "Your profile has been updated successfully.",
+      });
     }
+
+    setLoading(false);
   };
 
   const handleSignOut = async () => {
@@ -82,47 +74,36 @@ export default function Account() {
     navigate("/auth");
   };
 
-  if (loading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center">
-        <p className="text-muted-foreground">Loading...</p>
-      </div>
-    );
-  }
-
   return (
-    <div className="min-h-screen bg-gradient-to-br from-health-primary/5 via-background to-health-secondary/5">
-      <header className="border-b bg-card/50 backdrop-blur-sm sticky top-0 z-10">
-        <div className="container mx-auto px-4 py-4 flex items-center justify-between">
-          <Button variant="ghost" size="icon" onClick={() => navigate("/")}>
-            <ArrowLeft className="h-5 w-5" />
+    <div className="min-h-screen bg-gradient-subtle p-4">
+      <div className="max-w-2xl mx-auto space-y-6 py-8">
+        <div className="flex items-center justify-between">
+          <Button
+            variant="ghost"
+            onClick={() => navigate("/")}
+            className="gap-2"
+          >
+            <ArrowLeft className="h-4 w-4" />
+            Back to Dashboard
           </Button>
-          <h1 className="text-xl font-bold">Account Settings</h1>
           <ThemeToggle />
         </div>
-      </header>
 
-      <main className="container mx-auto px-4 py-8 max-w-2xl">
-        <Card className="shadow-card border-0">
+        <Card className="border-0 shadow-glow">
           <CardHeader>
             <div className="flex items-center gap-4">
-              <div className="w-16 h-16 rounded-full bg-gradient-primary flex items-center justify-center">
-                <User className="h-8 w-8 text-white" />
+              <div className="p-3 rounded-2xl bg-gradient-primary">
+                <User className="h-6 w-6 text-white" />
               </div>
-              <CardTitle>Profile Information</CardTitle>
+              <div>
+                <CardTitle className="text-2xl">Account Settings</CardTitle>
+                <CardDescription>Manage your account information</CardDescription>
+              </div>
             </div>
           </CardHeader>
-          <CardContent className="space-y-6">
-            <form onSubmit={handleSave} className="space-y-4">
-              <div className="space-y-2">
-                <Label htmlFor="fullName">Full Name</Label>
-                <Input
-                  id="fullName"
-                  value={fullName}
-                  onChange={(e) => setFullName(e.target.value)}
-                />
-              </div>
-
+          
+          <CardContent>
+            <form onSubmit={handleUpdateProfile} className="space-y-6">
               <div className="space-y-2">
                 <Label htmlFor="email">Email</Label>
                 <Input
@@ -137,19 +118,39 @@ export default function Account() {
                 </p>
               </div>
 
-              <Button type="submit" disabled={saving}>
-                {saving ? "Saving..." : "Save Changes"}
-              </Button>
-            </form>
+              <div className="space-y-2">
+                <Label htmlFor="fullName">Full Name</Label>
+                <Input
+                  id="fullName"
+                  type="text"
+                  value={fullName}
+                  onChange={(e) => setFullName(e.target.value)}
+                  placeholder="Enter your full name"
+                />
+              </div>
 
-            <div className="pt-6 border-t">
-              <Button variant="destructive" onClick={handleSignOut}>
-                Sign Out
-              </Button>
-            </div>
+              <div className="flex gap-4">
+                <Button
+                  type="submit"
+                  className="flex-1 bg-gradient-primary"
+                  disabled={loading}
+                >
+                  {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                  Update Profile
+                </Button>
+                
+                <Button
+                  type="button"
+                  variant="destructive"
+                  onClick={handleSignOut}
+                >
+                  Sign Out
+                </Button>
+              </div>
+            </form>
           </CardContent>
         </Card>
-      </main>
+      </div>
     </div>
   );
 }

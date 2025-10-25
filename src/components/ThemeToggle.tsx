@@ -12,7 +12,7 @@ export const ThemeToggle = () => {
       onClick={toggleTheme}
       className="rounded-full"
     >
-      {theme === "light" ? (
+      {theme === 'light' ? (
         <Moon className="h-5 w-5" />
       ) : (
         <Sun className="h-5 w-5" />
