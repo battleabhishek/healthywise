@@ -14,7 +14,7 @@ import { Slider } from "@/components/ui/slider";
 interface AddEntryDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  type: "steps" | "water" | "mental";
+  type: "steps" | "water" | "mental" | "sleep" | "exercise" | "meditation";
   onSave: (value: number) => void;
 }
 
@@ -24,7 +24,7 @@ export const AddEntryDialog = ({
   type,
   onSave,
 }: AddEntryDialogProps) => {
-  const [value, setValue] = useState(type === "mental" ? 5 : 0);
+  const [value, setValue] = useState(type === "mental" ? 5 : type === "sleep" ? 0 : 0);
 
   const getTitle = () => {
     switch (type) {
@@ -34,6 +34,12 @@ export const AddEntryDialog = ({
         return "Add Water";
       case "mental":
         return "Rate Your Mood";
+      case "sleep":
+        return "Log Sleep Hours";
+      case "exercise":
+        return "Add Exercise";
+      case "meditation":
+        return "Add Meditation";
     }
   };
 
@@ -45,22 +51,29 @@ export const AddEntryDialog = ({
         return "Glasses of water";
       case "mental":
         return "How are you feeling? (1-10)";
+      case "sleep":
+        return "Hours slept";
+      case "exercise":
+        return "Minutes exercised";
+      case "meditation":
+        return "Minutes meditated";
     }
   };
 
   const handleSave = () => {
     onSave(value);
-    setValue(type === "mental" ? 5 : 0);
+    setValue(type === "mental" ? 5 : type === "sleep" ? 0 : 0);
     onOpenChange(false);
   };
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-md">
-        <DialogHeader>
-          <DialogTitle>{getTitle()}</DialogTitle>
+      <DialogContent className="sm:max-w-md border-border/50 bg-card backdrop-blur-cosmic shadow-glow">
+        <div className="shimmer absolute inset-0 rounded-lg" />
+        <DialogHeader className="relative">
+          <DialogTitle className="text-xl">{getTitle()}</DialogTitle>
         </DialogHeader>
-        <div className="space-y-4 py-4">
+        <div className="space-y-4 py-4 relative">
           <div className="space-y-2">
             <Label htmlFor="value">{getLabel()}</Label>
             {type === "mental" ? (
@@ -74,10 +87,25 @@ export const AddEntryDialog = ({
                   className="w-full"
                 />
                 <div className="text-center">
-                  <span className="text-4xl font-bold text-primary">{value}</span>
+                  <span className="text-4xl font-bold text-primary glow-effect">{value}</span>
                   <p className="text-sm text-muted-foreground mt-1">
                     {value <= 3 ? "😔 Tough day" : value <= 6 ? "😐 Okay" : "😊 Great!"}
                   </p>
+                </div>
+              </div>
+            ) : type === "sleep" ? (
+              <div className="space-y-4">
+                <Slider
+                  value={[value]}
+                  onValueChange={(vals) => setValue(vals[0])}
+                  min={0}
+                  max={12}
+                  step={0.5}
+                  className="w-full"
+                />
+                <div className="text-center">
+                  <span className="text-4xl font-bold text-primary glow-effect">{value}</span>
+                  <p className="text-sm text-muted-foreground mt-1">hours</p>
                 </div>
               </div>
             ) : (
@@ -86,17 +114,18 @@ export const AddEntryDialog = ({
                 type="number"
                 value={value}
                 onChange={(e) => setValue(Number(e.target.value))}
-                placeholder={`Enter ${type === "steps" ? "steps" : "glasses"}`}
+                placeholder={type === "steps" ? "e.g., 5000" : type === "water" ? "e.g., 3" : "e.g., 30"}
                 min="0"
+                className="bg-input/50 backdrop-blur-sm border-border/50"
               />
             )}
           </div>
         </div>
-        <DialogFooter>
-          <Button variant="outline" onClick={() => onOpenChange(false)}>
+        <DialogFooter className="relative">
+          <Button variant="outline" onClick={() => onOpenChange(false)} className="backdrop-blur-sm">
             Cancel
           </Button>
-          <Button onClick={handleSave}>Save</Button>
+          <Button onClick={handleSave} className="bg-gradient-primary shadow-glow">Save</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

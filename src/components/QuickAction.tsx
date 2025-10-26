@@ -17,13 +17,14 @@ export const QuickAction = ({
 }: QuickActionProps) => {
   return (
     <Card
-      className="border-0 shadow-soft hover:shadow-card transition-all duration-300 cursor-pointer group"
+      className="border border-border/50 shadow-soft hover:shadow-glow bg-card backdrop-blur-cosmic transition-all duration-500 cursor-pointer group animate-fade-in hover:scale-105"
       onClick={onClick}
     >
-      <div className="p-4 text-center">
+      <div className="shimmer absolute inset-0 rounded-lg" />
+      <div className="p-4 text-center relative">
         <div
           className={cn(
-            "inline-flex items-center justify-center w-12 h-12 rounded-2xl mb-3 group-hover:scale-110 transition-transform duration-300",
+            "inline-flex items-center justify-center w-12 h-12 rounded-2xl mb-3 group-hover:scale-125 transition-all duration-500 shadow-lg glow-effect",
             gradientClass
           )}
         >

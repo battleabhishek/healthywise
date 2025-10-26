@@ -20,6 +20,7 @@ export type Database = {
           created_at: string
           cycling_distance: number | null
           date: string
+          exercise_minutes: number | null
           food_calories: number | null
           heart_rate: number | null
           id: string
@@ -42,6 +43,7 @@ export type Database = {
           created_at?: string
           cycling_distance?: number | null
           date?: string
+          exercise_minutes?: number | null
           food_calories?: number | null
           heart_rate?: number | null
           id?: string
@@ -64,6 +66,7 @@ export type Database = {
           created_at?: string
           cycling_distance?: number | null
           date?: string
+          exercise_minutes?: number | null
           food_calories?: number | null
           heart_rate?: number | null
           id?: string

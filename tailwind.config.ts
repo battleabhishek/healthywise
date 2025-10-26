@@ -53,6 +53,9 @@ export default {
           water: "hsl(var(--health-water))",
           mental: "hsl(var(--health-mental))",
           heart: "hsl(var(--health-heart))",
+          sleep: "hsl(var(--health-sleep))",
+          exercise: "hsl(var(--health-exercise))",
+          meditation: "hsl(var(--health-meditation))",
         },
       },
       backgroundImage: {
@@ -60,7 +63,11 @@ export default {
         'gradient-steps': 'var(--gradient-steps)',
         'gradient-water': 'var(--gradient-water)',
         'gradient-mental': 'var(--gradient-mental)',
+        'gradient-sleep': 'var(--gradient-sleep)',
+        'gradient-exercise': 'var(--gradient-exercise)',
+        'gradient-meditation': 'var(--gradient-meditation)',
         'gradient-card': 'var(--gradient-card)',
+        'gradient-cosmic': 'var(--gradient-cosmic)',
       },
       boxShadow: {
         'soft': 'var(--shadow-soft)',
@@ -92,10 +99,30 @@ export default {
             height: "0",
           },
         },
+        "fade-in": {
+          from: {
+            opacity: "0",
+            transform: "translateY(10px)",
+          },
+          to: {
+            opacity: "1",
+            transform: "translateY(0)",
+          },
+        },
+        "glow-pulse": {
+          "0%, 100%": {
+            filter: "drop-shadow(0 0 8px hsl(var(--primary-glow) / 0.5))",
+          },
+          "50%": {
+            filter: "drop-shadow(0 0 20px hsl(var(--primary-glow) / 0.8))",
+          },
+        },
       },
       animation: {
         "accordion-down": "accordion-down 0.2s ease-out",
         "accordion-up": "accordion-up 0.2s ease-out",
+        "fade-in": "fade-in 0.5s ease-out",
+        "glow-pulse": "glow-pulse 3s ease-in-out infinite",
       },
     },
   },

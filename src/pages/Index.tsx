@@ -6,7 +6,7 @@ import { HealthCard } from "@/components/HealthCard";
 import { StatsChart } from "@/components/StatsChart";
 import { QuickAction } from "@/components/QuickAction";
 import { AddEntryDialog } from "@/components/AddEntryDialog";
-import { Activity, Droplets, Brain, Heart, Plus, Settings } from "lucide-react";
+import { Activity, Droplets, Brain, Heart, Plus, Settings, Moon, Dumbbell, Sparkles } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
 import { ThemeToggle } from "@/components/ThemeToggle";
@@ -15,8 +15,12 @@ interface HealthData {
   steps: number;
   water: number;
   mental: number;
+  sleep: number;
+  exercise: number;
+  meditation: number;
   weeklySteps: { day: string; value: number }[];
   weeklyWater: { day: string; value: number }[];
+  weeklySleep: { day: string; value: number }[];
 }
 
 const Index = () => {
@@ -25,13 +29,17 @@ const Index = () => {
   const [session, setSession] = useState<Session | null>(null);
   const [loading, setLoading] = useState(true);
   const [dialogOpen, setDialogOpen] = useState(false);
-  const [dialogType, setDialogType] = useState<"steps" | "water" | "mental">("steps");
+  const [dialogType, setDialogType] = useState<"steps" | "water" | "mental" | "sleep" | "exercise" | "meditation">("steps");
   const [healthData, setHealthData] = useState<HealthData>({
     steps: 0,
     water: 0,
     mental: 5,
+    sleep: 0,
+    exercise: 0,
+    meditation: 0,
     weeklySteps: [],
     weeklyWater: [],
+    weeklySleep: [],
   });
 
   useEffect(() => {
@@ -89,13 +97,21 @@ const Index = () => {
         day: dayNames[new Date(d.date).getDay()],
         value: d.water_intake || 0,
       }));
+      const weeklySleep = (weekData || []).map((d) => ({
+        day: dayNames[new Date(d.date).getDay()],
+        value: d.sleep_hours || 0,
+      }));
 
       setHealthData({
         steps: todayData?.steps || 0,
         water: todayData?.water_intake || 0,
         mental: todayData?.mental_health_score || 5,
+        sleep: todayData?.sleep_hours || 0,
+        exercise: todayData?.exercise_minutes || 0,
+        meditation: todayData?.meditation_minutes || 0,
         weeklySteps,
         weeklyWater,
+        weeklySleep,
       });
     } catch (error: any) {
       toast({
@@ -108,7 +124,7 @@ const Index = () => {
     }
   };
 
-  const openDialog = (type: "steps" | "water" | "mental") => {
+  const openDialog = (type: "steps" | "water" | "mental" | "sleep" | "exercise" | "meditation") => {
     setDialogType(type);
     setDialogOpen(true);
   };
@@ -122,8 +138,14 @@ const Index = () => {
         updates.steps = healthData.steps + value;
       } else if (dialogType === "water") {
         updates.water_intake = healthData.water + value;
-      } else {
+      } else if (dialogType === "mental") {
         updates.mental_health_score = value;
+      } else if (dialogType === "sleep") {
+        updates.sleep_hours = value;
+      } else if (dialogType === "exercise") {
+        updates.exercise_minutes = healthData.exercise + value;
+      } else if (dialogType === "meditation") {
+        updates.meditation_minutes = healthData.meditation + value;
       }
 
       const { error } = await supabase
@@ -134,7 +156,7 @@ const Index = () => {
 
       setHealthData((prev) => ({
         ...prev,
-        [dialogType]: dialogType === "mental" ? value : prev[dialogType] + value,
+        [dialogType]: (dialogType === "mental" || dialogType === "sleep") ? value : prev[dialogType] + value,
       }));
 
       toast({
@@ -161,17 +183,17 @@ const Index = () => {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-health-primary/5 via-background to-health-secondary/5">
+    <div className="min-h-screen relative overflow-hidden">
       <div className="container mx-auto px-4 py-8 max-w-7xl">
         {/* Header */}
-        <header className="mb-8">
+        <header className="mb-8 animate-fade-in">
           <div className="flex items-center justify-between">
-            <div>
+            <div className="float">
               <h1 className="text-4xl font-bold bg-gradient-primary bg-clip-text text-transparent mb-2">
-                Health Tracker
+                ✨ Health Tracker
               </h1>
               <p className="text-muted-foreground">
-                Your wellness journey, all in one place
+                Your mystical wellness journey, all in one place
               </p>
             </div>
             <div className="flex items-center gap-2">
@@ -180,11 +202,11 @@ const Index = () => {
                 variant="ghost"
                 size="icon"
                 onClick={() => navigate("/account")}
-                className="rounded-full"
+                className="rounded-full hover:scale-110 transition-all duration-300"
               >
                 <Settings className="h-5 w-5" />
               </Button>
-              <div className="p-4 bg-gradient-primary rounded-2xl">
+              <div className="p-4 bg-gradient-primary rounded-2xl shadow-glow animate-glow-pulse">
                 <Heart className="w-8 h-8 text-white" />
               </div>
             </div>
@@ -192,30 +214,42 @@ const Index = () => {
         </header>
 
         {/* Quick Actions */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+        <div className="grid grid-cols-3 md:grid-cols-6 gap-4 mb-8">
           <QuickAction
             icon={<Activity className="w-6 h-6 text-white" />}
-            label="Add Steps"
+            label="Steps"
             gradientClass="bg-gradient-steps"
             onClick={() => openDialog("steps")}
           />
           <QuickAction
             icon={<Droplets className="w-6 h-6 text-white" />}
-            label="Log Water"
+            label="Water"
             gradientClass="bg-gradient-water"
             onClick={() => openDialog("water")}
           />
           <QuickAction
             icon={<Brain className="w-6 h-6 text-white" />}
-            label="Rate Mood"
+            label="Mood"
             gradientClass="bg-gradient-mental"
             onClick={() => openDialog("mental")}
           />
           <QuickAction
-            icon={<Plus className="w-6 h-6 text-white" />}
-            label="Quick Add"
-            gradientClass="bg-gradient-primary"
-            onClick={() => openDialog("steps")}
+            icon={<Moon className="w-6 h-6 text-white" />}
+            label="Sleep"
+            gradientClass="bg-gradient-sleep"
+            onClick={() => openDialog("sleep")}
+          />
+          <QuickAction
+            icon={<Dumbbell className="w-6 h-6 text-white" />}
+            label="Exercise"
+            gradientClass="bg-gradient-exercise"
+            onClick={() => openDialog("exercise")}
+          />
+          <QuickAction
+            icon={<Sparkles className="w-6 h-6 text-white" />}
+            label="Meditate"
+            gradientClass="bg-gradient-meditation"
+            onClick={() => openDialog("meditation")}
           />
         </div>
 
@@ -248,10 +282,37 @@ const Index = () => {
             progress={(healthData.mental / 10) * 100}
             onAdd={() => openDialog("mental")}
           />
+          <HealthCard
+            title="Sleep Hours"
+            value={healthData.sleep.toString()}
+            goal="8 hrs"
+            icon={<Moon className="w-6 h-6 text-white" />}
+            gradientClass="bg-gradient-sleep"
+            progress={(healthData.sleep / 8) * 100}
+            onAdd={() => openDialog("sleep")}
+          />
+          <HealthCard
+            title="Exercise"
+            value={healthData.exercise.toString()}
+            goal="60 min"
+            icon={<Dumbbell className="w-6 h-6 text-white" />}
+            gradientClass="bg-gradient-exercise"
+            progress={(healthData.exercise / 60) * 100}
+            onAdd={() => openDialog("exercise")}
+          />
+          <HealthCard
+            title="Meditation"
+            value={healthData.meditation.toString()}
+            goal="20 min"
+            icon={<Sparkles className="w-6 h-6 text-white" />}
+            gradientClass="bg-gradient-meditation"
+            progress={(healthData.meditation / 20) * 100}
+            onAdd={() => openDialog("meditation")}
+          />
         </div>
 
         {/* Weekly Charts */}
-        <div className="grid md:grid-cols-2 gap-6">
+        <div className="grid md:grid-cols-3 gap-6">
           <StatsChart
             title="Weekly Steps"
             data={healthData.weeklySteps}
@@ -261,6 +322,11 @@ const Index = () => {
             title="Weekly Water Intake"
             data={healthData.weeklyWater}
             color="hsl(var(--health-water))"
+          />
+          <StatsChart
+            title="Weekly Sleep Hours"
+            data={healthData.weeklySleep}
+            color="hsl(var(--health-sleep))"
           />
         </div>
       </div>
