@@ -14,6 +14,50 @@ export type Database = {
   }
   public: {
     Tables: {
+      goals: {
+        Row: {
+          completed: boolean | null
+          created_at: string
+          current_value: number | null
+          deadline: string | null
+          id: string
+          metric_type: string
+          target_value: number
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          completed?: boolean | null
+          created_at?: string
+          current_value?: number | null
+          deadline?: string | null
+          id?: string
+          metric_type: string
+          target_value: number
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          completed?: boolean | null
+          created_at?: string
+          current_value?: number | null
+          deadline?: string | null
+          id?: string
+          metric_type?: string
+          target_value?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "goals_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       health_data: {
         Row: {
           blood_oxygen: number | null
@@ -35,6 +79,7 @@ export type Database = {
           user_id: string
           walking_distance: number | null
           water_intake: number | null
+          weight: number | null
           workout_minutes: number | null
           yoga_minutes: number | null
         }
@@ -58,6 +103,7 @@ export type Database = {
           user_id: string
           walking_distance?: number | null
           water_intake?: number | null
+          weight?: number | null
           workout_minutes?: number | null
           yoga_minutes?: number | null
         }
@@ -81,6 +127,7 @@ export type Database = {
           user_id?: string
           walking_distance?: number | null
           water_intake?: number | null
+          weight?: number | null
           workout_minutes?: number | null
           yoga_minutes?: number | null
         }
